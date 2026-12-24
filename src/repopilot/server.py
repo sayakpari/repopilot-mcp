@@ -27,7 +27,7 @@ from repopilot.config import (
 from repopilot.github_client import GitHubClient
 from repopilot.policy import Policy
 from repopilot.runtime import AuditSink, RepoGuard, Runtime, utc_now
-from repopilot.tools import repositories
+from repopilot.tools import issues, pull_requests, repositories
 
 logger = logging.getLogger("repopilot")
 
@@ -91,6 +91,8 @@ def build_server(
         log_level=None,  # we configure logging ourselves (stderr + redaction)
     )
     repositories.register(server, rt)
+    issues.register(server, rt)
+    pull_requests.register(server, rt)
     return server, rt
 
 

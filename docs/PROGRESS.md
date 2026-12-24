@@ -46,7 +46,7 @@ uv pip install --python .venv -e ".[dev]"
 | 0 Setup | done |
 | 1 GitHub client | done (44 tests pass) |
 | 2 First tool | done (55 tests; stdio subprocess e2e with SDK Client; docs/CLIENT_SETUP.md) |
-| 3 Core tools | not started |
+| 3 Core tools | done (90 tests pass) |
 | 4 Analysis tools | not started |
 | 5 Security | not started |
 | 6 Evaluation | not started |

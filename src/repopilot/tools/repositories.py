@@ -6,6 +6,7 @@ import asyncio
 from typing import Annotated, Any
 
 from mcp.server import MCPServer
+from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import Field
 
 from repopilot.config import DEFAULT_PER_PAGE, MAX_PER_PAGE
@@ -129,6 +130,12 @@ def register(server: MCPServer, rt: Runtime) -> None:
             results = await asyncio.gather(*(one(name) for name in selected))
             repositories = [r for r in results if isinstance(r, Repository)]
             failed = [r for r in results if isinstance(r, FailedRepository)]
+            if failed and not repositories:
+                # Nothing succeeded: that is a failure, not an empty success.
+                raise ToolError(
+                    "Could not read any allowed repository: "
+                    + "; ".join(f"{f.repository} ({f.error})" for f in failed)
+                )
             warnings = [f"Could not read {f.repository}: {f.error}" for f in failed]
             if not selected and allowed:
                 warnings.append(f"Page {page} is past the end; there are {len(allowed)} repos.")
