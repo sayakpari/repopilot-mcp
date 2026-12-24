@@ -24,6 +24,10 @@ dev = [
     "pytest-asyncio>=0.24",
     "ruff>=0.6",
 ]
+# Only for evals/runner.py (paid API calls); not needed to run the server.
+eval = [
+    "anthropic>=2.25,<3",
+]
 
 [project.scripts]
 repopilot = "repopilot.server:main"
