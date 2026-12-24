@@ -329,7 +329,7 @@ async def test_list_pull_requests_blocked(make_client, fake):
     assert fake.requests == []
 
 
-# --- tool catalogue ------------------------------------------------------------------------------
+# --- tool catalogue -----------------
 
 
 async def test_all_registered_tools_are_read_only_with_guidance(make_client):

@@ -17,6 +17,7 @@ import httpx
 from mcp.server import MCPServer
 
 from repopilot import __version__
+from repopilot.audit import AuditLog, RedactingFilter
 from repopilot.config import (
     GITHUB_API_URL,
     ConfigError,
@@ -45,12 +46,13 @@ ambiguous (which repository? what time window?), ask before calling tools."""
 
 
 def setup_logging(level: str) -> None:
-    """Send all logs to stderr, never stdout. Redaction is added in audit.py."""
+    """Send all logs to stderr, never stdout, through the redaction filter."""
     root = logging.getLogger()
     for handler in list(root.handlers):
         root.removeHandler(handler)
     handler = logging.StreamHandler(sys.stderr)
     handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(name)s: %(message)s"))
+    handler.addFilter(RedactingFilter())
     root.addHandler(handler)
     root.setLevel(level)
     # httpx logs full URLs at INFO; keep it quiet.
@@ -97,12 +99,23 @@ def build_server(
     return server, rt
 
 
+def open_audit(settings: Settings) -> AuditLog | None:
+    try:
+        return AuditLog(settings.database_path)
+    except Exception as exc:  # e.g. read-only folder; the tools still work without an audit log
+        logger.warning("Audit log disabled, cannot open database: %s", type(exc).__name__)
+        return None
+
+
 async def _run_stdio(settings: Settings) -> None:
-    server, rt = build_server(settings)
+    audit = open_audit(settings)
+    server, rt = build_server(settings, audit=audit)
     try:
         await server.run_stdio_async()
     finally:
         await rt.github.aclose()
+        if audit is not None:
+            audit.close()
 
 
 def main() -> None:

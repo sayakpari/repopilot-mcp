@@ -48,7 +48,7 @@ uv pip install --python .venv -e ".[dev]"
 | 2 First tool | done (55 tests; stdio subprocess e2e with SDK Client; docs/CLIENT_SETUP.md) |
 | 3 Core tools | done (90 tests pass) |
 | 4 Analysis tools | done (110 tests pass) |
-| 5 Security | not started |
+| 5 Security | done (149 tests pass; found and fixed a traceback token leak) |
 | 6 Evaluation | not started |
 | 7 Documentation | not started |
 | 8 Deployment | not started |
