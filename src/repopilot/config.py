@@ -131,7 +131,11 @@ def load_settings(
     """Build Settings from the environment. Real environment variables win over .env."""
     merged: dict[str, str] = {}
     if env is None:
-        merged.update(read_dotenv(dotenv_path or Path.cwd() / ".env"))
+        # REPOPILOT_ENV_FILE lets an MCP client (e.g. Claude Desktop) point at the project's .env
+        # so the token never has to be written into the client's own config file.
+        env_file = os.environ.get("REPOPILOT_ENV_FILE")
+        default = Path(env_file) if env_file else Path.cwd() / ".env"
+        merged.update(read_dotenv(dotenv_path or default))
         merged.update(os.environ)
     else:
         merged.update(env)

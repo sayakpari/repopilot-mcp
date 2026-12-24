@@ -27,10 +27,15 @@ uv pip install --python .venv -e ".[dev]"
 - MCP SDK: installed mcp 2.4.1; pinned `mcp>=2.4,<3` (spec says `>=2,<3`) because the code is
   verified against 2.4 APIs.
 - GitHub REST API version header: `2026-03-10` (newest; its breaking changes do not affect the
-  fields RepoPilot uses â€” it avoids `assignee` and `merge_commit_sha`).
+  fields RepoPilot uses; it avoids `assignee` and `merge_commit_sha`).
 - GitHub Actions: `actions/checkout@v7`, `actions/setup-python@v7` (current majors).
 - Extra env vars beyond the spec, for the HTTP demo: `REPOPILOT_HOST`, `REPOPILOT_ALLOWED_HOSTS`,
   `REPOPILOT_ALLOWED_ORIGINS`, `REPOPILOT_RATE_LIMIT_PER_MINUTE`.
+- Added `src/repopilot/runtime.py` (not in the spec's file list) to hold shared state and the
+  error/audit wrapper without a circular import between server.py and tools/.
+- `REPOPILOT_GITHUB_API_URL` overrides the API base URL (tests use a local fake GitHub);
+  `REPOPILOT_ENV_FILE` points at a .env file (so Claude Desktop config never holds the token).
+- MCP Inspector docs require Node.js 22.23.4+/24.22.1+/26.12.1+; this machine has 24.16.0.
 - Rate limits: never retried blindly. A wait of 5 s or less (Retry-After / x-ratelimit-reset)
   is honoured inside the 3-retry budget; anything longer is returned to the caller as a wait time.
 
@@ -40,7 +45,7 @@ uv pip install --python .venv -e ".[dev]"
 |---|---|
 | 0 Setup | done |
 | 1 GitHub client | done (44 tests pass) |
-| 2 First tool | not started |
+| 2 First tool | done (55 tests; stdio subprocess e2e with SDK Client; docs/CLIENT_SETUP.md) |
 | 3 Core tools | not started |
 | 4 Analysis tools | not started |
 | 5 Security | not started |

@@ -65,6 +65,15 @@ def test_read_dotenv(tmp_path: Path):
     assert read_dotenv(tmp_path / "missing") == {}
 
 
+def test_env_file_variable_points_to_dotenv(tmp_path: Path, monkeypatch):
+    f = tmp_path / "custom.env"
+    f.write_text("REPOPILOT_ALLOWED_REPOS=x/y\n", encoding="utf-8")
+    monkeypatch.setenv("REPOPILOT_ENV_FILE", str(f))
+    monkeypatch.delenv("REPOPILOT_ALLOWED_REPOS", raising=False)
+    monkeypatch.chdir(tmp_path)
+    assert load_settings().allowed_repos == ("x/y",)
+
+
 def test_real_environment_beats_dotenv(tmp_path: Path, monkeypatch):
     f = tmp_path / ".env"
     f.write_text("LOG_LEVEL=DEBUG\nREPOPILOT_ALLOWED_REPOS=a/b\n", encoding="utf-8")
