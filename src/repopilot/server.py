@@ -26,7 +26,8 @@ from repopilot.config import (
     load_settings,
 )
 from repopilot.github_client import GitHubClient
-from repopilot.policy import Policy
+from repopilot.http_app import build_http_app, describe_limits
+from repopilot.policy import Policy, PublicRepoGuard
 from repopilot.runtime import AuditSink, RepoGuard, Runtime, utc_now
 from repopilot.tools import analytics, issues, pull_requests, repositories
 
@@ -60,6 +61,18 @@ def setup_logging(level: str) -> None:
     logging.getLogger("httpcore").setLevel(logging.WARNING)
 
 
+def make_github(
+    settings: Settings, transport: httpx.AsyncBaseTransport | None = None
+) -> GitHubClient:
+    token = settings.github_token.get_secret_value() if settings.github_token else None
+    return GitHubClient(
+        token,
+        base_url=os.environ.get("REPOPILOT_GITHUB_API_URL", GITHUB_API_URL),
+        cache_ttl_seconds=settings.cache_ttl_seconds,
+        transport=transport,
+    )
+
+
 def build_server(
     settings: Settings,
     *,
@@ -70,13 +83,10 @@ def build_server(
     transport: httpx.AsyncBaseTransport | None = None,
 ) -> tuple[MCPServer, Runtime]:
     if github is None:
-        token = settings.github_token.get_secret_value() if settings.github_token else None
-        github = GitHubClient(
-            token,
-            base_url=os.environ.get("REPOPILOT_GITHUB_API_URL", GITHUB_API_URL),
-            cache_ttl_seconds=settings.cache_ttl_seconds,
-            transport=transport,
-        )
+        github = make_github(settings, transport)
+    if settings.public_demo and guard is None:
+        # Demo mode always checks visibility on every call; it cannot be built without it.
+        guard = PublicRepoGuard(github)
     rt = Runtime(
         settings=settings,
         github=github,
@@ -118,6 +128,71 @@ async def _run_stdio(settings: Settings) -> None:
             audit.close()
 
 
+class StartupError(RuntimeError):
+    """The public demo is not safe to start. The message never contains secrets."""
+
+
+async def prepare_http(
+    settings: Settings,
+    *,
+    github: GitHubClient | None = None,
+    audit: AuditSink | None = None,
+) -> tuple[object, Runtime]:
+    """Run the public-demo startup checks, then build the ASGI app."""
+    check_startup_mode(settings)
+    github = github or make_github(settings)
+    guard = PublicRepoGuard(github)
+    if await guard.token_can_see_private():
+        raise StartupError(
+            "Refusing to start: GITHUB_TOKEN can read private repositories. The public demo "
+            "needs a separate token with 'Public repositories (read-only)' access only."
+        )
+    public, blocked = await guard.startup_check(settings.allowed_repos)
+    for name in blocked:
+        logger.warning("Blocked in public demo (not public or not readable): %s", name)
+    if not public:
+        raise StartupError("Refusing to start: none of the allowed repositories is public.")
+    server, rt = build_server(settings, github=github, audit=audit, guard=guard)
+    if not settings.allowed_hosts:
+        logger.warning("REPOPILOT_ALLOWED_HOSTS is empty: only localhost Host headers accepted.")
+    logger.info("Public demo: %d public repositories; limits %s", len(public),
+                describe_limits(settings))  # fmt: skip
+    return build_http_app(server, settings), rt
+
+
+def uvicorn_config(app: object, settings: Settings, port: int | None = None):
+    """The production uvicorn settings (also used by the HTTP tests)."""
+    import uvicorn
+
+    return uvicorn.Config(
+        app,  # type: ignore[arg-type]
+        host=settings.host,
+        port=settings.port if port is None else port,
+        log_config=None,  # use our stderr handler with redaction
+        server_header=False,
+        proxy_headers=False,  # the client address comes from REPOPILOT_CLIENT_IP_HEADER only
+        limit_concurrency=50,
+        timeout_keep_alive=5,
+    )
+
+
+async def _run_http(settings: Settings) -> None:
+    import uvicorn
+
+    audit = open_audit(settings)
+    try:
+        app, rt = await prepare_http(settings, audit=audit)
+    except StartupError as exc:
+        logger.error("%s", exc)
+        raise SystemExit(3) from None
+    try:
+        await uvicorn.Server(uvicorn_config(app, settings)).serve()
+    finally:
+        await rt.github.aclose()
+        if audit is not None:
+            audit.close()
+
+
 def main() -> None:
     try:
         settings = load_settings()
@@ -135,7 +210,7 @@ def main() -> None:
     if settings.transport == "stdio":
         anyio.run(_run_stdio, settings)
     else:
-        raise SystemExit("HTTP transport is added in Stage 8.")
+        anyio.run(_run_http, settings)
 
 
 if __name__ == "__main__":

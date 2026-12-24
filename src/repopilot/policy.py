@@ -18,6 +18,7 @@ from repopilot.config import (
     OWNER_PATTERN,
     REPO_PATTERN,
 )
+from repopilot.github_client import GitHubClient, GitHubError
 
 # GitHub search returns at most 1000 results for any query.
 SEARCH_RESULT_CAP = 1000
@@ -145,3 +146,49 @@ def sanitize_untrusted(text: str | None, limit: int) -> tuple[str | None, bool]:
     if len(cleaned) > limit:
         return cleaned[: limit - 1] + "…", True
     return cleaned, False
+
+
+class PublicRepoGuard:
+    """Public-demo guard: a repository is served only while GitHub says it is public.
+
+    Used on every call in demo mode (through Runtime.require_repo) and once at startup. It asks
+    GitHub each time; the GitHub client's short cache (60 s in HTTP mode) keeps this cheap, so a
+    repository made private is blocked within a minute.
+    """
+
+    def __init__(self, github: GitHubClient):
+        self._github = github
+
+    async def is_public(self, full_name: str) -> bool:
+        resp = await self._github.get(f"/repos/{full_name}")
+        data = resp.data if isinstance(resp.data, dict) else {}
+        return data.get("private") is False and data.get("visibility", "public") == "public"
+
+    async def check(self, full_name: str) -> None:
+        if not await self.is_public(full_name):
+            raise PolicyViolation(
+                f"'{full_name}' is not a public repository, so the public demo will not serve it."
+            )
+
+    async def startup_check(self, repos: tuple[str, ...]) -> tuple[list[str], list[str]]:
+        """Return (public, blocked). Errors count as blocked."""
+        public, blocked = [], []
+        for name in repos:
+            try:
+                (public if await self.is_public(name) else blocked).append(name)
+            except GitHubError:
+                blocked.append(name)
+        return public, blocked
+
+    async def token_can_see_private(self) -> bool | None:
+        """True if the token can list any private repository (wrong token for a demo).
+
+        None if GitHub would not say (for example a token without access to /user/repos).
+        """
+        if not self._github.has_token:
+            return False
+        try:
+            resp = await self._github.get("/user/repos", {"visibility": "private", "per_page": 1})
+        except GitHubError:
+            return None
+        return isinstance(resp.data, list) and len(resp.data) > 0

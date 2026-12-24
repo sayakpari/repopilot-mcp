@@ -1,0 +1,31 @@
+# Render Blueprint for the PUBLIC demo only. Untested until the first deploy.
+# Secrets are `sync: false`: Render asks for them in the dashboard; they never live in this file.
+services:
+  - type: web
+    name: repopilot-demo
+    runtime: docker
+    plan: free
+    branch: main
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    # Deploy only after GitHub Actions (lint, tests, Docker build) pass for the commit.
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: REPOPILOT_TRANSPORT
+        value: http
+      - key: REPOPILOT_PUBLIC_DEMO
+        value: "true"
+      - key: REPOPILOT_CLIENT_IP_HEADER
+        value: cf-connecting-ip
+      - key: REPOPILOT_RATE_LIMIT_PER_MINUTE
+        value: "30"
+      - key: REPOPILOT_GLOBAL_RATE_LIMIT_PER_MINUTE
+        value: "120"
+      - key: LOG_LEVEL
+        value: INFO
+      - key: REPOPILOT_ALLOWED_REPOS # e.g. <you>/repopilot-demo
+        sync: false
+      - key: REPOPILOT_ALLOWED_HOSTS # e.g. repopilot-demo.onrender.com
+        sync: false
+      - key: GITHUB_TOKEN # the SEPARATE public-repositories-only token
+        sync: false

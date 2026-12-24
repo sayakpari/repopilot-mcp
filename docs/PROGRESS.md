@@ -51,7 +51,7 @@ uv pip install --python .venv -e ".[dev]"
 | 5 Security | done (149 tests pass; found and fixed a traceback token leak) |
 | 6 Evaluation | runner + 50 prompts done (164 tests pass); RESULTS PENDING user approval of paid calls |
 | 7 Documentation | done (README, SECURITY.md, DEMO_SCRIPT.md) |
-| 8 Deployment | not started |
+| 8 Deployment | code + docs done (189 tests); NOT DEPLOYED: waiting on Docker install, push approval, Render setup |
 
 ## Waiting on the user
 

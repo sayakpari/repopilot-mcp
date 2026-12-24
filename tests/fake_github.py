@@ -322,6 +322,8 @@ class FakeGitHub:
         # extra raw items appended to every search response (to test result filtering)
         self.extra_search_items: list[dict[str, Any]] = []
         self.requests: list[tuple[str, str, dict[str, str]]] = []
+        # Whether the token used against this fake can see private repositories.
+        self.token_sees_private = False
 
     # --- transport adapters ------------------------------------------------------------------
 
@@ -344,6 +346,14 @@ class FakeGitHub:
                 return status, {"message": "injected failure"}, headers
 
         parts = [p for p in path.split("/") if p]
+        if parts == ["user", "repos"]:
+            visible = [
+                r for r in self.repos.values() if not r["private"] or self.token_sees_private
+            ]
+            if params.get("visibility") == "private":
+                visible = [r for r in visible if r["private"]]
+            chunk, headers = _paginate(visible, params, self.base_url, path)
+            return 200, chunk, headers
         if parts[:2] == ["search", "issues"]:
             return self._search(params, path)
         if len(parts) >= 3 and parts[0] == "repos":

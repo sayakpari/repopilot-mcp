@@ -108,8 +108,10 @@ always works.
 
 ## Results
 
-- **Tests:** 164 automated tests (pytest) and Ruff lint, all passing locally on 2026-12-25. GitHub
-  is mocked; one test runs the real server as a stdio subprocess with the SDK's MCP client.
+- **Tests:** 189 automated tests (pytest) and Ruff lint, all passing locally on 2026-12-25 (Windows,
+  Python 3.12). GitHub is mocked. The real server is also tested as a subprocess over stdio and
+  over HTTP with the SDK's MCP client. CI on GitHub Actions: not run yet (not pushed).
+- **Hosted demo:** not deployed yet (see docs/DEPLOYMENT.md).
 - **Evaluation:** 50 prompts written before any run (36 tool-choice, 6 unclear, 8 safety).
   **Results: pending** — they need paid model calls, which have not been approved yet. Target:
   33 of 36 tool-choice prompts correct (a goal, not a result). See [evals/REPORT.md](evals/REPORT.md).
@@ -134,11 +136,13 @@ always works.
 
 ```
 src/repopilot/   server.py, config.py, github_client.py, models.py, policy.py, audit.py,
-                 runtime.py, tools/ (repositories, issues, pull_requests, analytics)
+                 runtime.py, http_app.py, tools/ (repositories, issues, pull_requests, analytics)
 tests/           pytest suite + fake_github.py (mocked GitHub data)
 evals/           prompts.json, runner.py, REPORT.md
 docs/            SPEC, PROGRESS, LEARN (interview notes), TOKEN_SETUP, CLIENT_SETUP,
                  DEPLOYMENT, DEMO_SCRIPT
+demo/            sample data + script for the public repopilot-demo repository
+scripts/         scan_secrets.py (CI secret scan), live_check.py (tests a deployed URL)
 ```
 
 ## License

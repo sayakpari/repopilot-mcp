@@ -85,6 +85,11 @@ class Settings(BaseModel):
     allowed_hosts: tuple[str, ...] = ()
     allowed_origins: tuple[str, ...] = ()
     rate_limit_per_minute: int = Field(default=30, ge=1, le=10_000)
+    # All clients together, so a spoofed client address cannot exhaust the token's GitHub quota.
+    global_rate_limit_per_minute: int = Field(default=120, ge=1, le=100_000)
+    # Header holding the real client IP behind a trusted proxy (Render: cf-connecting-ip).
+    # Empty = use the TCP peer address.
+    client_ip_header: str = ""
     # Seconds a GET response is reused. 0 = off. HTTP demo mode uses a short cache.
     cache_ttl_seconds: float = Field(default=0.0, ge=0, le=600)
     max_request_body_bytes: int = Field(default=64 * 1024, ge=1024, le=4 * 1024 * 1024)
@@ -149,8 +154,9 @@ def load_settings(
         raise ConfigError("PORT must be a number.")
 
     rate_text = (merged.get("REPOPILOT_RATE_LIMIT_PER_MINUTE") or "30").strip()
-    if not rate_text.isdigit():
-        raise ConfigError("REPOPILOT_RATE_LIMIT_PER_MINUTE must be a number.")
+    global_text = (merged.get("REPOPILOT_GLOBAL_RATE_LIMIT_PER_MINUTE") or "120").strip()
+    if not rate_text.isdigit() or not global_text.isdigit():
+        raise ConfigError("Rate limits must be whole numbers.")
 
     token = (merged.get("GITHUB_TOKEN") or "").strip()
     log_level = (merged.get("LOG_LEVEL") or "INFO").strip().upper()
@@ -171,6 +177,8 @@ def load_settings(
             allowed_hosts=tuple(_split_csv(merged.get("REPOPILOT_ALLOWED_HOSTS"))),
             allowed_origins=tuple(_split_csv(merged.get("REPOPILOT_ALLOWED_ORIGINS"))),
             rate_limit_per_minute=int(rate_text),
+            global_rate_limit_per_minute=int(global_text),
+            client_ip_header=(merged.get("REPOPILOT_CLIENT_IP_HEADER") or "").strip().lower(),
             cache_ttl_seconds=60.0 if transport == "http" else 0.0,
         )
     except ValueError as exc:
