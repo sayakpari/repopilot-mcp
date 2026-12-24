@@ -296,7 +296,8 @@ def _paginate(items: list, params: dict[str, str], base_url: str, path: str):
 def _ts_matches(ts: str | None, op: str, value: str) -> bool:
     if ts is None:
         return False
-    left = ts[: len(value)] if "T" not in value else ts
+    # Date-only values compare by day; full timestamps compare to the second.
+    left, value = (ts[:10], value) if "T" not in value else (ts[:19], value[:19])
     return {
         ">=": left >= value,
         ">": left > value,
