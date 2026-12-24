@@ -1,4 +1,4 @@
-# Progress
+﻿# Progress
 
 Read this first in a new session. Spec: docs/SPEC.md. Learning notes: docs/LEARN.md.
 
@@ -27,7 +27,7 @@ uv pip install --python .venv -e ".[dev]"
 - MCP SDK: installed mcp 2.4.1; pinned `mcp>=2.4,<3` (spec says `>=2,<3`) because the code is
   verified against 2.4 APIs.
 - GitHub REST API version header: `2026-03-10` (newest; its breaking changes do not affect the
-  fields RepoPilot uses — it avoids `assignee` and `merge_commit_sha`).
+  fields RepoPilot uses â€” it avoids `assignee` and `merge_commit_sha`).
 - GitHub Actions: `actions/checkout@v7`, `actions/setup-python@v7` (current majors).
 - Extra env vars beyond the spec, for the HTTP demo: `REPOPILOT_HOST`, `REPOPILOT_ALLOWED_HOSTS`,
   `REPOPILOT_ALLOWED_ORIGINS`, `REPOPILOT_RATE_LIMIT_PER_MINUTE`.
@@ -39,7 +39,7 @@ uv pip install --python .venv -e ".[dev]"
 | Stage | Status |
 |---|---|
 | 0 Setup | done |
-| 1 GitHub client | not started |
+| 1 GitHub client | done (44 tests pass) |
 | 2 First tool | not started |
 | 3 Core tools | not started |
 | 4 Analysis tools | not started |
