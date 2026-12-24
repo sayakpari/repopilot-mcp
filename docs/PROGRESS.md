@@ -50,7 +50,7 @@ uv pip install --python .venv -e ".[dev]"
 | 4 Analysis tools | done (110 tests pass) |
 | 5 Security | done (149 tests pass; found and fixed a traceback token leak) |
 | 6 Evaluation | runner + 50 prompts done (164 tests pass); RESULTS PENDING user approval of paid calls |
-| 7 Documentation | not started |
+| 7 Documentation | done (README, SECURITY.md, DEMO_SCRIPT.md) |
 | 8 Deployment | not started |
 
 ## Waiting on the user
