@@ -1,5 +1,7 @@
 ﻿# repopilot-mcp
 
+[![CI](https://github.com/sayakpari/repopilot-mcp/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/sayakpari/repopilot-mcp/actions/workflows/ci.yml)
+
 A **read-only MCP server** that lets AI assistants (Claude Desktop, MCP Inspector, any MCP client)
 answer questions across a fixed list of your GitHub repositories: *"Which issues in acme/api are
 stale?"*, *"Which PRs are stuck waiting for review?"*, *"How active is acme/webapp this month?"*
@@ -120,7 +122,9 @@ always works.
 
 - **Tests:** 192 automated tests (pytest) and Ruff lint, all passing locally on 2026-12-25 (Windows,
   Python 3.12). GitHub is mocked. The real server is also tested as a subprocess over stdio and
-  over HTTP with the SDK's MCP client. CI on GitHub Actions: not run yet (not pushed).
+  over HTTP with the SDK's MCP client. [CI on GitHub Actions](https://github.com/sayakpari/repopilot-mcp/actions/workflows/ci.yml) runs
+  the same checks on Python 3.11 and 3.12, then builds the Docker image and tests the running
+  container against a fake GitHub; all jobs passed on 2026-12-25.
 - **Live check: pending.** The tools have not been run against the real GitHub API yet.
 - **Online demo: pending.** Not deployed yet (see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)).
 - **Evaluation: pending.** 50 prompts written before any run (36 tool-choice, 6 unclear, 8 safety).
