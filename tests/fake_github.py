@@ -488,7 +488,7 @@ class FakeGitHub:
 class FakeGitHubServer:
     """Runs FakeGitHub on 127.0.0.1 in a background thread. Use as a context manager."""
 
-    def __init__(self, fake: FakeGitHub | None = None):
+    def __init__(self, fake: FakeGitHub | None = None, port: int = 0, host: str = "127.0.0.1"):
         self.fake = fake or FakeGitHub()
         outer = self
 
@@ -509,7 +509,7 @@ class FakeGitHubServer:
             def log_message(self, *args):  # keep test output quiet
                 return
 
-        self.httpd = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        self.httpd = ThreadingHTTPServer((host, port), Handler)
         self.url = f"http://127.0.0.1:{self.httpd.server_address[1]}"
         self.fake.base_url = self.url
         self.thread = threading.Thread(target=self.httpd.serve_forever, daemon=True)

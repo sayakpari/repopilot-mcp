@@ -51,9 +51,20 @@ uv pip install --python .venv -e ".[dev]"
 | 5 Security | done (149 tests pass; found and fixed a traceback token leak) |
 | 6 Evaluation | runner + 50 prompts done (164 tests pass); RESULTS PENDING user approval of paid calls |
 | 7 Documentation | done (README, SECURITY.md, DEMO_SCRIPT.md) |
-| 8 Deployment | code + docs done (189 tests); NOT DEPLOYED: waiting on Docker install, push approval, Render setup |
+| 8 Deployment | code + docs done (191 tests); NOT DEPLOYED: waiting on push approval and Render setup |
+
+## Post-Stage-8 checklist (user request of 2026-12-25)
+
+| Step | Status |
+|---|---|
+| 1 Live check of all 8 tools | BLOCKED: no `RepoPilot\.env` file exists (checked by file name only; contents never read). `scripts/live_tools_check.py` is ready. Made the `.env` loader accept a UTF-8 BOM and UTF-16 (2 new tests). |
+| 2 Docker in GitHub Actions | CI job builds the image, checks non-root / no `.env` / refuses without demo flag, then runs the container in HTTP mode against a fake GitHub and runs `scripts/live_check.py` (5 checks) plus the Docker HEALTHCHECK and a log check for the token. Rehearsed locally without Docker (same entry point and settings): 5/5 PASS. **Not yet run on GitHub.** **Local Docker test: NOT DONE (user chose not to install Docker).** |
+| 3 Secret scan + push list | see below |
+| 4 Repos + deployment walkthrough | not started |
+| 5 Eval model suggestion | not started; no paid calls made |
 
 ## Waiting on the user
 
-- Add GITHUB_TOKEN and REPOPILOT_ALLOWED_REPOS to `.env` (docs/TOKEN_SETUP.md). Not needed for
-  tests; needed for a real local run.
+- Create `RepoPilot\.env` with GITHUB_TOKEN and REPOPILOT_ALLOWED_REPOS (docs/TOKEN_SETUP.md),
+  then step 1 can run.
+- Approve the push (step 3), the eval model and cost (step 5).

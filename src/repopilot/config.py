@@ -117,7 +117,12 @@ def read_dotenv(path: Path) -> dict[str, str]:
     values: dict[str, str] = {}
     if not path.is_file():
         return values
-    for raw_line in path.read_text(encoding="utf-8").splitlines():
+    raw = path.read_bytes()
+    if raw.startswith((b"\xff\xfe", b"\xfe\xff")):  # UTF-16 (PowerShell 5.1 `>` redirect)
+        text = raw.decode("utf-16")
+    else:
+        text = raw.decode("utf-8-sig")  # strips a UTF-8 byte-order mark (Notepad, Out-File)
+    for raw_line in text.splitlines():
         line = raw_line.strip()
         if not line or line.startswith("#") or "=" not in line:
             continue

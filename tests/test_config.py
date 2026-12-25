@@ -82,3 +82,18 @@ def test_real_environment_beats_dotenv(tmp_path: Path, monkeypatch):
     s = load_settings(dotenv_path=f)
     assert s.log_level == "WARNING"
     assert s.allowed_repos == ("a/b",)
+
+
+def test_dotenv_with_utf8_bom(tmp_path):
+    env_file = tmp_path / ".env"
+    env_file.write_bytes(b"\xef\xbb\xbfGITHUB_TOKEN=abc123\nREPOPILOT_ALLOWED_REPOS=a/b\n")
+    values = read_dotenv(env_file)
+    assert values["GITHUB_TOKEN"] == "abc123"
+    assert values["REPOPILOT_ALLOWED_REPOS"] == "a/b"
+
+
+def test_dotenv_utf16_from_powershell(tmp_path):
+    env_file = tmp_path / ".env"
+    env_file.write_bytes("GITHUB_TOKEN=abc123\r\nLOG_LEVEL=DEBUG\r\n".encode("utf-16"))
+    values = read_dotenv(env_file)
+    assert values == {"GITHUB_TOKEN": "abc123", "LOG_LEVEL": "DEBUG"}

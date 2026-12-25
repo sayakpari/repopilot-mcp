@@ -49,3 +49,38 @@ jobs:
       - name: Container refuses http mode without public demo flag
         run: |
           ! docker run --rm -e REPOPILOT_PUBLIC_DEMO=false repopilot:ci
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install client for the smoke test
+        run: python -m pip install -e .
+      - name: Container smoke test over HTTP (fake GitHub, no real token)
+        run: |
+          python scripts/ci_fake_github.py 9000 &
+          docker run -d --name rp --network host \
+            -e PORT=8000 \
+            -e REPOPILOT_PUBLIC_DEMO=true \
+            -e REPOPILOT_ALLOWED_REPOS=acme/webapp,acme/secret-internal \
+            -e REPOPILOT_GITHUB_API_URL=http://127.0.0.1:9000 \
+            -e REPOPILOT_RATE_LIMIT_PER_MINUTE=5 \
+            -e GITHUB_TOKEN=ci-fake-token-not-a-secret \
+            repopilot:ci
+          for i in $(seq 1 30); do
+            curl -fsS http://127.0.0.1:8000/health && break
+            sleep 1
+          done
+          python scripts/live_check.py http://127.0.0.1:8000 \
+            --allowed acme/webapp --blocked other/not-allowed --limit 5
+          for i in $(seq 1 30); do
+            status=$(docker inspect -f '{{.State.Health.Status}}' rp)
+            [ "$status" = healthy ] && break
+            sleep 2
+          done
+          echo "Docker HEALTHCHECK: $status"
+          test "$status" = healthy
+          docker logs rp 2>&1 | tail -20
+          ! docker logs rp 2>&1 | grep -q ci-fake-token-not-a-secret
+          docker logs rp 2>&1 | grep -q "Blocked in public demo"
+      - name: Stop container
+        if: always()
+        run: docker rm -f rp || true
