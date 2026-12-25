@@ -1,6 +1,6 @@
 # Token setup
 
-RepoPilot only reads. Use a **fine-grained personal access token** with the smallest access that works.
+repopilot-mcp only reads. Use a **fine-grained personal access token** with the smallest access that works.
 Never paste a token into a chat, an issue, a commit or a screenshot.
 
 ## Token 1 — your private, local token (stdio mode)

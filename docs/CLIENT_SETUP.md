@@ -1,7 +1,7 @@
 # Connecting an MCP client (local, stdio)
 
 Before you start, finish docs/TOKEN_SETUP.md so `.env` contains `GITHUB_TOKEN` and
-`REPOPILOT_ALLOWED_REPOS`. Replace `D:\path\to\RepoPilot` below with your project folder.
+`REPOPILOT_ALLOWED_REPOS`. Replace `D:\path\to\repopilot-mcp` below with your project folder.
 
 ## MCP Inspector (browser UI for testing)
 
@@ -9,13 +9,13 @@ Inspector needs Node.js. The current Inspector docs list Node.js 22.23.4+, 24.22
 ([docs](https://modelcontextprotocol.io/docs/tools/inspector)). Check with `node --version`.
 
 ```powershell
-cd D:\path\to\RepoPilot
+cd D:\path\to\repopilot-mcp
 npx @modelcontextprotocol/inspector .venv\Scripts\python.exe -m repopilot
 ```
 
 1. A browser tab opens (the URL contains a one-time token; don't share it).
 2. Transport should already read **STDIO**. Click **Connect**.
-3. Open **Tools** → **List Tools**. You should see the RepoPilot tools, each marked read-only.
+3. Open **Tools** → **List Tools**. You should see the repopilot-mcp tools, each marked read-only.
 4. Pick `get_repository`, enter `owner` and `repo` from your allowlist, click **Run Tool**.
 5. Try a repository that is **not** on the allowlist: the result must be an error saying so.
 
@@ -26,16 +26,16 @@ Logs appear in the Inspector's server-notifications/stderr pane, never in the pr
 
 1. Open Claude Desktop → **Settings** → **Developer** → **Edit Config**. This opens
    `%APPDATA%\Claude\claude_desktop_config.json`.
-2. Add RepoPilot (keep any servers you already have):
+2. Add repopilot-mcp (keep any servers you already have):
 
    ```json
    {
      "mcpServers": {
        "repopilot": {
-         "command": "D:\\path\\to\\RepoPilot\\.venv\\Scripts\\python.exe",
+         "command": "D:\\path\\to\\repopilot-mcp\\.venv\\Scripts\\python.exe",
          "args": ["-m", "repopilot"],
          "env": {
-           "REPOPILOT_ENV_FILE": "D:\\path\\to\\RepoPilot\\.env"
+           "REPOPILOT_ENV_FILE": "D:\\path\\to\\repopilot-mcp\\.env"
          }
        }
      }

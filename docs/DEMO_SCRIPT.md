@@ -1,11 +1,11 @@
 # 2-minute demo script
 
-Setup before you start: Claude Desktop connected to RepoPilot (docs/CLIENT_SETUP.md), allowlist
+Setup before you start: Claude Desktop connected to repopilot-mcp (docs/CLIENT_SETUP.md), allowlist
 containing your demo repositories, and this README open in a browser tab. Times are targets.
 
 **0:00 — The problem (15 s).**
 "I maintain several repositories. Questions like *what's been forgotten* or *which PRs are stuck*
-take many clicks. RepoPilot lets an AI assistant answer them — read-only, and only for repositories
+take many clicks. repopilot-mcp lets an AI assistant answer them — read-only, and only for repositories
 I allow."
 
 **0:15 — Architecture (20 s).** Show the Mermaid diagram in the README.
@@ -29,4 +29,4 @@ Point out: the rule and exact cutoff timestamp in the result; "no reviewer assig
 `evals/REPORT.md` (say honestly whether model results are measured or still pending).
 
 **2:00 — End.** "Local stdio for private repos is the main product; a public demo runs on Render
-with only public sample data."
+with only public sample data." (Say the Render part only once the demo is deployed; it is pending.)

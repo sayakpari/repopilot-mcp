@@ -1,8 +1,18 @@
-﻿# RepoPilot
+﻿# repopilot-mcp
 
 A **read-only MCP server** that lets AI assistants (Claude Desktop, MCP Inspector, any MCP client)
 answer questions across a fixed list of your GitHub repositories: *"Which issues in acme/api are
 stale?"*, *"Which PRs are stuck waiting for review?"*, *"How active is acme/webapp this month?"*
+
+> **Status: three things are still pending.**
+>
+> | Pending | What it means |
+> |---|---|
+> | **Live check** | The 8 tools have not been run against the real GitHub API yet, only against mocked GitHub data. Waiting for a token. |
+> | **Evaluation** | No AI model has been run on the 50 prompts yet, so there are no accuracy results. |
+> | **Online demo** | Not deployed. There is no public URL yet. |
+
+The project is called `repopilot-mcp`; the Python package and command inside it are `repopilot`.
 
 ## The problem
 
@@ -11,7 +21,7 @@ slow?" need many clicks across GitHub, and a general chatbot can't see your repo
 AI assistant a GitHub token is risky: it might read repositories you didn't mean to share, follow
 instructions hidden inside issue text, or change things.
 
-RepoPilot gives the assistant **eight read-only tools**, limited to an **allowlist** you set,
+repopilot-mcp gives the assistant **eight read-only tools**, limited to an **allowlist** you set,
 with every answer stating its rules, cutoffs and whether it is partial.
 
 ## How it works
@@ -19,7 +29,7 @@ with every answer stating its rules, cutoffs and whether it is partial.
 ```mermaid
 flowchart LR
     U[User] --> A["AI assistant<br/>(MCP client)"]
-    A -- "MCP: list / call tools<br/>(stdio, or HTTP for the demo)" --> S["RepoPilot server<br/>MCPServer + 8 tools"]
+    A -- "MCP: list / call tools<br/>(stdio, or HTTP for the demo)" --> S["repopilot-mcp server<br/>MCPServer + 8 tools"]
     S --> P{"Policy<br/>allowlist, input limits,<br/>public-only in demo"}
     P -- blocked --> E["ToolError<br/>(is_error = true)"]
     P -- allowed --> G["GitHub client<br/>GET only, 10 s timeout,<br/>retries, rate limits"]
@@ -57,8 +67,8 @@ Limits: `per_page` default 20, max 50; search query max 200 characters; GitHub t
 Requirements: Python 3.11+ (3.12 recommended), Git. [uv](https://docs.astral.sh/uv/) is optional.
 
 ```powershell
-git clone https://github.com/<you>/repopilot.git
-cd repopilot
+git clone https://github.com/sayakpari/repopilot-mcp.git
+cd repopilot-mcp
 py -3.12 -m venv .venv            # or: uv venv --python 3.12 .venv
 .venv\Scripts\python -m pip install -e ".[dev]"
 Copy-Item .env.example .env
@@ -108,12 +118,13 @@ always works.
 
 ## Results
 
-- **Tests:** 189 automated tests (pytest) and Ruff lint, all passing locally on 2026-12-25 (Windows,
+- **Tests:** 192 automated tests (pytest) and Ruff lint, all passing locally on 2026-12-25 (Windows,
   Python 3.12). GitHub is mocked. The real server is also tested as a subprocess over stdio and
   over HTTP with the SDK's MCP client. CI on GitHub Actions: not run yet (not pushed).
-- **Hosted demo:** not deployed yet (see docs/DEPLOYMENT.md).
-- **Evaluation:** 50 prompts written before any run (36 tool-choice, 6 unclear, 8 safety).
-  **Results: pending** — they need paid model calls, which have not been approved yet. Target:
+- **Live check: pending.** The tools have not been run against the real GitHub API yet.
+- **Online demo: pending.** Not deployed yet (see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)).
+- **Evaluation: pending.** 50 prompts written before any run (36 tool-choice, 6 unclear, 8 safety).
+  There are no results yet: they need paid model calls, which have not been approved yet. Target:
   33 of 36 tool-choice prompts correct (a goal, not a result). See [evals/REPORT.md](evals/REPORT.md).
 
 ## Limitations
@@ -129,7 +140,7 @@ always works.
 - Prompt injection: the server never acts on GitHub text, but a model reading that text can still be
   misled in its *answer*. The text is marked untrusted, and every tool is read-only, so it cannot
   cause changes.
-- The hosted demo runs on Render's free plan: it sleeps after 15 minutes idle (about a minute to
+- The online demo (once deployed) runs on Render's free plan: it sleeps after 15 minutes idle (about a minute to
   wake), and its SQLite audit log is lost on restart.
 
 ## Project layout
@@ -142,7 +153,8 @@ evals/           prompts.json, runner.py, REPORT.md
 docs/            SPEC, PROGRESS, LEARN (interview notes), TOKEN_SETUP, CLIENT_SETUP,
                  DEPLOYMENT, DEMO_SCRIPT
 demo/            sample data + script for the public repopilot-demo repository
-scripts/         scan_secrets.py (CI secret scan), live_check.py (tests a deployed URL)
+scripts/         scan_secrets.py (CI secret scan), live_check.py (tests a deployed URL),
+                 live_tools_check.py (all 8 tools against real GitHub), ci_fake_github.py
 ```
 
 ## License

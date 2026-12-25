@@ -40,7 +40,7 @@ gh repo clone $repo $work
 Push-Location $work
 try {
     if (-not (git log -1 2>$null)) {
-        Set-Content -Encoding UTF8 README.md "# repopilot-demo`n`nPublic sample data for the RepoPilot demo."
+        Set-Content -Encoding UTF8 README.md "# repopilot-demo`n`nPublic sample data for the repopilot-mcp demo."
         git add README.md; git commit -m "Initial commit"; git push -u origin HEAD
     }
     $base = git rev-parse --abbrev-ref HEAD
@@ -50,7 +50,7 @@ try {
         Set-Content -Encoding UTF8 -NoNewline $pr.file $pr.content
         git add $pr.file; git commit -m $pr.title; git push -u origin $pr.branch
         $prArgs = @("pr", "create", "--repo", $repo, "--base", $base, "--head", $pr.branch,
-                    "--title", $pr.title, "--body", "Sample pull request for the RepoPilot demo.")
+                    "--title", $pr.title, "--body", "Sample pull request for the repopilot-mcp demo.")
         if ($pr.draft) { $prArgs += "--draft" }
         $url = gh @prArgs
         if ($pr.merge) { gh pr merge $url --repo $repo --squash --delete-branch | Out-Null }

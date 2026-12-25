@@ -5,7 +5,7 @@
 Please do not open a public issue for a security problem. Use GitHub's **Report a vulnerability**
 (private vulnerability reporting) on this repository.
 
-## What RepoPilot protects against
+## What repopilot-mcp protects against
 
 | Risk | Protection | Tested in |
 |---|---|---|

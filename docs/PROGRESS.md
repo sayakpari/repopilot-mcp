@@ -27,7 +27,7 @@ uv pip install --python .venv -e ".[dev]"
 - MCP SDK: installed mcp 2.4.1; pinned `mcp>=2.4,<3` (spec says `>=2,<3`) because the code is
   verified against 2.4 APIs.
 - GitHub REST API version header: `2026-03-10` (newest; its breaking changes do not affect the
-  fields RepoPilot uses; it avoids `assignee` and `merge_commit_sha`).
+  fields repopilot-mcp uses; it avoids `assignee` and `merge_commit_sha`).
 - GitHub Actions: `actions/checkout@v7`, `actions/setup-python@v7` (current majors).
 - Extra env vars beyond the spec, for the HTTP demo: `REPOPILOT_HOST`, `REPOPILOT_ALLOWED_HOSTS`,
   `REPOPILOT_ALLOWED_ORIGINS`, `REPOPILOT_RATE_LIMIT_PER_MINUTE`.
@@ -58,8 +58,8 @@ uv pip install --python .venv -e ".[dev]"
 | Step | Status |
 |---|---|
 | Evaluation cost fix | done: per-model cache prices (checked against the official pricing page); the estimate no longer counts the fixed prompt twice. 192 tests pass. No paid calls made. |
-| Use the name repopilot-mcp in all docs | not started |
-| README lists what is pending | not started |
+| Use the name repopilot-mcp in all docs | done. Kept on purpose: the Python package/command `repopilot`, `REPOPILOT_*` variables, the `repopilot-demo` sample repository, quoted program output, and docs/SPEC.md (verbatim original brief). |
+| README lists what is pending | done: status table at the top and in Results (live check, evaluation, online demo) |
 | Final checks (tests, Ruff, secret scan) and push list | not started |
 | Push to `sayakpari/repopilot-mcp` | waiting for the user's approval |
 | CI on GitHub, including the Docker test | not run yet (needs the push). Rehearsed locally without Docker only: 5/5 live-check steps passed. Local Docker test not done (user chose not to install Docker). |

@@ -82,11 +82,11 @@ CI runs it again on every push.
 
 ## Step 3 — Create the GitHub repository and push *(you approve)*
 
-1. GitHub → **New repository** → name `repopilot` → Public or Private (your choice; the code
+1. GitHub → **New repository** → name `repopilot-mcp` → Public or Private (your choice; the code
    contains no secrets) → do **not** add a README (this project has one) → **Create**.
 2. In the project folder:
    ```powershell
-   git remote add origin https://github.com/<you>/repopilot.git
+   git remote add origin https://github.com/sayakpari/repopilot-mcp.git
    git push -u origin main
    ```
 3. Open the **Actions** tab: the `CI` workflow (secret scan, Ruff, tests on 3.11 and 3.12, Docker
@@ -104,7 +104,7 @@ private repositories.
 
 ## Step 6 — Create the Render service *(you)*
 
-1. <https://dashboard.render.com> → **New** → **Blueprint** → connect GitHub → pick the `repopilot`
+1. <https://dashboard.render.com> → **New** → **Blueprint** → connect GitHub → pick the `repopilot-mcp`
    repository. Render reads `render.yaml` (Docker, **Free** plan, health check `/health`,
    deploy after CI checks pass).
    *If you prefer the manual path:* **New → Web Service** → the repo → Language **Docker** →

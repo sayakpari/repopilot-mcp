@@ -13,7 +13,7 @@ one merged), and a script that creates them.
    winget install --id GitHub.cli
    gh auth login
    ```
-3. From the RepoPilot project folder:
+3. From the repopilot-mcp project folder:
    ```powershell
    powershell -ExecutionPolicy Bypass -File demo\create_demo.ps1 -Owner <your-github-username>
    ```
