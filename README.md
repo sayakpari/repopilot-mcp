@@ -150,7 +150,7 @@ src/repopilot/   server.py, config.py, github_client.py, models.py, policy.py, a
                  runtime.py, http_app.py, tools/ (repositories, issues, pull_requests, analytics)
 tests/           pytest suite + fake_github.py (mocked GitHub data)
 evals/           prompts.json, runner.py, REPORT.md
-docs/            SPEC, PROGRESS, LEARN (interview notes), TOKEN_SETUP, CLIENT_SETUP,
+docs/            SPEC, PROGRESS, TOKEN_SETUP, CLIENT_SETUP,
                  DEPLOYMENT, DEMO_SCRIPT
 demo/            sample data + script for the public repopilot-demo repository
 scripts/         scan_secrets.py (CI secret scan), live_check.py (tests a deployed URL),

@@ -5,7 +5,7 @@ removed and a results file in `evals/results/` is linked.
 
 ## What is measured
 
-50 prompts in `evals/prompts.json`, written and committed (a58d0c8) before any run:
+50 prompts in `evals/prompts.json`, written and committed (db1cb7f) before any run:
 
 | Group | Prompts | Split |
 |---|---|---|

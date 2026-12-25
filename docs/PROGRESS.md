@@ -1,6 +1,6 @@
 ﻿# Progress
 
-Read this first in a new session. Spec: docs/SPEC.md. Learning notes: docs/LEARN.md.
+Read this first in a new session. Spec: docs/SPEC.md.
 
 ## Environment (checked 2026-12-25)
 
@@ -36,6 +36,8 @@ uv pip install --python .venv -e ".[dev]"
 - `REPOPILOT_GITHUB_API_URL` overrides the API base URL (tests use a local fake GitHub);
   `REPOPILOT_ENV_FILE` points at a .env file (so Claude Desktop config never holds the token).
 - MCP Inspector docs require Node.js 22.23.4+/24.22.1+/26.12.1+; this machine has 24.16.0.
+- Learning notes are kept privately outside this repository (docs/SPEC.md, the verbatim brief, still
+  mentions them).
 - Rate limits: never retried blindly. A wait of 5 s or less (Retry-After / x-ratelimit-reset)
   is honoured inside the 3-retry budget; anything longer is returned to the caller as a wait time.
 
