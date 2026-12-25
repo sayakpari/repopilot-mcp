@@ -158,3 +158,13 @@ def test_estimate_makes_no_api_call(capsys):
                                                (30, 90, False)])  # fmt: skip
 def test_arg_matching(value, expected, ok):
     assert runner._matches(value, expected) is ok
+
+
+def test_cost_uses_per_model_cache_read_price():
+    from runner import cost_usd
+
+    # 1M cache-read tokens: Sonnet 5.6 is $0.10 (0.05x input), Haiku 5.5 is $0.01.
+    assert cost_usd("claude-sonnet-5-6", 0, 0, cread=1_000_000) == pytest.approx(0.10)
+    assert cost_usd("claude-haiku-5-5", 0, 0, cread=1_000_000) == pytest.approx(0.01)
+    assert cost_usd("claude-opus-5-6", 1_000_000, 1_000_000) == pytest.approx(24.0)
+    assert cost_usd("unknown-model", 1, 1) is None

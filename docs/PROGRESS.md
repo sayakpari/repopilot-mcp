@@ -53,18 +53,22 @@ uv pip install --python .venv -e ".[dev]"
 | 7 Documentation | done (README, SECURITY.md, DEMO_SCRIPT.md) |
 | 8 Deployment | code + docs done (191 tests); NOT DEPLOYED: waiting on push approval and Render setup |
 
-## Post-Stage-8 checklist (user request of 2026-12-25)
+## Post-Stage-8 checklist (updated 2026-12-25)
 
 | Step | Status |
 |---|---|
-| 1 Live check of all 8 tools | BLOCKED: no `RepoPilot\.env` file exists (checked by file name only; contents never read). `scripts/live_tools_check.py` is ready. Made the `.env` loader accept a UTF-8 BOM and UTF-16 (2 new tests). |
-| 2 Docker in GitHub Actions | CI job builds the image, checks non-root / no `.env` / refuses without demo flag, then runs the container in HTTP mode against a fake GitHub and runs `scripts/live_check.py` (5 checks) plus the Docker HEALTHCHECK and a log check for the token. Rehearsed locally without Docker (same entry point and settings): 5/5 PASS. **Not yet run on GitHub.** **Local Docker test: NOT DONE (user chose not to install Docker).** |
-| 3 Secret scan + push list | see below |
-| 4 Repos + deployment walkthrough | not started |
-| 5 Eval model suggestion | not started; no paid calls made |
+| Evaluation cost fix | done: per-model cache prices (checked against the official pricing page); the estimate no longer counts the fixed prompt twice. 192 tests pass. No paid calls made. |
+| Use the name repopilot-mcp in all docs | not started |
+| README lists what is pending | not started |
+| Final checks (tests, Ruff, secret scan) and push list | not started |
+| Push to `sayakpari/repopilot-mcp` | waiting for the user's approval |
+| CI on GitHub, including the Docker test | not run yet (needs the push). Rehearsed locally without Docker only: 5/5 live-check steps passed. Local Docker test not done (user chose not to install Docker). |
+| Live check of all 8 tools | **waiting for token** (`scripts/live_tools_check.py` is ready; `.env` is still the unfilled template) |
+| Render deployment (online demo) | **waiting for token** |
+| Evaluation results | pending: needs the user's approval of paid model calls |
 
 ## Waiting on the user
 
-- Create `RepoPilot\.env` with GITHUB_TOKEN and REPOPILOT_ALLOWED_REPOS (docs/TOKEN_SETUP.md),
-  then step 1 can run.
-- Approve the push (step 3), the eval model and cost (step 5).
+- Approve the push.
+- GitHub token: the user will add it at the end. **Do not ask for it until everything else is done.**
+- Later: approve the evaluation model and cost.

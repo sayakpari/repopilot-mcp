@@ -34,12 +34,12 @@ command):
 
 | Model | 24 dev x3 | 50 prompts x3 |
 |---|---|---|
-| claude-opus-5-6 | ~$6.81 | ~$14.20 |
-| claude-sonnet-5-6 | ~$3.41 | ~$7.10 |
-| claude-haiku-5-5 | ~$0.17 | ~$0.35 |
+| claude-opus-5-6 | ~$5.07 | ~$10.57 |
+| claude-sonnet-5-6 | ~$2.54 | ~$5.28 |
+| claude-haiku-5-5 | ~$0.13 | ~$0.27 |
 
 Plan: one dev run, at most two description-tuning rounds on dev, one final run of all 50. With
-Opus 5.6 that is roughly $14 + 2 × $7 ≈ **$28 estimated**, to be confirmed against recorded usage.
+Opus 5.6 that is roughly $10.57 + 3 × $5.07 ≈ **$26 estimated**, to be confirmed against recorded usage.
 
 ## Results
 

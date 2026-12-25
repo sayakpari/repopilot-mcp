@@ -50,12 +50,24 @@ TOOL_CHOICE_CATEGORIES = {
     "health",
     "cross_repository",
 }
-# USD per million tokens (input, output), from the Claude API pricing table, 2026-12-10.
+# USD per million tokens: (input, output, 5-minute cache write, cache read).
+# From https://platform.claude.com/docs/en/about-claude/pricing, checked 2026-12-25.
+# Haiku 5.5 prices are for prompts up to 100,000 tokens (eval prompts are far smaller).
 PRICES = {
-    "claude-opus-5-6": (4.00, 20.00),
-    "claude-sonnet-5-6": (2.00, 10.00),
-    "claude-haiku-5-5": (0.10, 0.50),
+    "claude-opus-5-6": (4.00, 20.00, 5.00, 0.20),
+    "claude-sonnet-5-6": (2.00, 10.00, 2.50, 0.10),
+    "claude-haiku-5-5": (0.10, 0.50, 0.125, 0.01),
 }
+
+
+def cost_usd(
+    model: str, tin: float, tout: float, cread: float = 0, cwrite: float = 0
+) -> float | None:
+    if model not in PRICES:
+        return None
+    pin, pout, pwrite, pread = PRICES[model]
+    return (tin * pin + tout * pout + cread * pread + cwrite * pwrite) / 1e6
+
 
 # What an MCP client typically adds around the server's own instructions. Kept minimal on
 # purpose: the evaluation measures the tool descriptions, not a tuned system prompt.
@@ -398,9 +410,8 @@ def summarise(records: list[RunRecord], meta: dict[str, Any]) -> str:
     cread = sum(r.cache_read_tokens for r in records)
     cwrite = sum(r.cache_write_tokens for r in records)
     lines.append(f"Tokens: input {tin}, output {tout}, cache read {cread}, cache write {cwrite}")
-    if meta["model"] in PRICES:
-        pin, pout = PRICES[meta["model"]]
-        cost = (tin * pin + tout * pout + cread * pin * 0.1 + cwrite * pin * 1.25) / 1e6
+    cost = cost_usd(meta["model"], tin, tout, cread, cwrite)
+    if cost is not None:
         lines.append(f"Cost computed from recorded usage: ${cost:.2f}")
     errors = [r for r in records if r.error]
     if errors:
@@ -435,7 +446,7 @@ def estimate(repos: list[str]) -> str:
     # Assumptions: 2.5 requests per run; ~2,500 tokens of tool results; ~1,500 output tokens
     # (thinking + answer). Tools/system are cached after the first request of each run.
     req = 2.5
-    input_uncached = fixed + 300 + 2500  # first request writes cache; later read it
+    uncached = 300 + 2500  # per request: prompt + tool results; the fixed part is cached
     out = 1500
     lines = [
         f"Fixed prompt (tools + instructions): ~{fixed} tokens",
@@ -444,13 +455,14 @@ def estimate(repos: list[str]) -> str:
         "| Model | Per run | 24 dev x3 (72 runs) | 50 prompts x3 (150 runs) |",
         "|---|---|---|---|",
     ]
-    for model, (pin, pout) in PRICES.items():
-        per_run = (
-            fixed * pin * 1.25  # cache write once
-            + fixed * (req - 1) * pin * 0.1  # cache reads
-            + input_uncached * req * pin
-            + out * pout
-        ) / 1e6
+    for model in PRICES:
+        per_run = cost_usd(
+            model,
+            tin=uncached * req,
+            tout=out,
+            cread=fixed * (req - 1),  # later requests read the cached tools + instructions
+            cwrite=fixed,  # the first request writes them
+        )
         lines.append(f"| {model} | ${per_run:.3f} | ${per_run * 72:.2f} | ${per_run * 150:.2f} |")
     lines.append("\nThis is an estimate, not a measurement. Real usage is recorded per run.")
     return "\n".join(lines)
