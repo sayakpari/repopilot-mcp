@@ -53,7 +53,7 @@ uv pip install --python .venv -e ".[dev]"
 | 5 Security | done (149 tests pass; found and fixed a traceback token leak) |
 | 6 Evaluation | runner + 50 prompts done (164 tests pass); RESULTS PENDING user approval of paid calls |
 | 7 Documentation | done (README, SECURITY.md, DEMO_SCRIPT.md) |
-| 8 Deployment | code + docs done (191 tests); NOT DEPLOYED: waiting on push approval and Render setup |
+| 8 Deployment | code + docs done; pushed and CI passes; NOT DEPLOYED: Render is waiting for token |
 
 ## Post-Stage-8 checklist (updated 2026-12-25)
 
@@ -63,14 +63,13 @@ uv pip install --python .venv -e ".[dev]"
 | Use the name repopilot-mcp in all docs | done. Kept on purpose: the Python package/command `repopilot`, `REPOPILOT_*` variables, the `repopilot-demo` sample repository, quoted program output, and docs/SPEC.md (verbatim original brief). |
 | README lists what is pending | done: status table at the top and in Results (live check, evaluation, online demo) |
 | Final checks (tests, Ruff, secret scan) and push list | done 2026-12-25: 192 tests pass, Ruff clean, no secrets in tracked files or the full git history |
-| Push to `sayakpari/repopilot-mcp` | waiting for the user's approval |
-| CI on GitHub, including the Docker test | not run yet (needs the push). Rehearsed locally without Docker only: 5/5 live-check steps passed. Local Docker test not done (user chose not to install Docker). |
+| Push to `sayakpari/repopilot-mcp` | done 2026-12-25: `main` pushed (public repository). Learning notes were removed from the project and the full history first. |
+| CI on GitHub, including the Docker test | done: all 3 jobs pass on c8c53a7 (Python 3.11, Python 3.12, Docker build + container smoke test), [run 51809783781](https://github.com/sayakpari/repopilot-mcp/actions/runs/51809783781). Local Docker test not done (user chose not to install Docker). |
 | Live check of all 8 tools | **waiting for token** (`scripts/live_tools_check.py` is ready; `.env` is still the unfilled template) |
 | Render deployment (online demo) | **waiting for token** |
 | Evaluation results | pending: needs the user's approval of paid model calls |
 
 ## Waiting on the user
 
-- Approve the push.
 - GitHub token: the user will add it at the end. **Do not ask for it until everything else is done.**
 - Later: approve the evaluation model and cost.
